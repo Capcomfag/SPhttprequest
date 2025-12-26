@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SharePoint Data Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        #loading { color: blue; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>SharePoint List Data</h2>
+    
+    <div id="loading">Loading data...</div>
+
+    <table id="data-table" style="display:none;">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>ID</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            </tbody>
+    </table>
+
+    <script>
+        // Paste your generated Power Automate URL here
+        const API_URL = "https://0d04e6f86203e9f9a81153ce29ee12.12.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/53f794010e9748e69c3dd0641e7f545e/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=XKWtQpV70hWVPkl0Q0nzi-oE4_IziGcW6hxzAZjhDiQ";
+
+        async function fetchData() {
+            try {
+                // 1. Send the request
+                // 'await' tells the code: "Pause this function here until the fetch completes"
+                const response = await fetch(API_URL, {
+                    method: 'GET'
+                });
+
+                // 2. Wait for the data to be turned into JSON
+                const data = await response.json();
+
+                // 3. Pass the data to the render function
+                renderTable(data);
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                document.getElementById('loading').innerText = "Failed to load data.";
+            }
+        }
+
+        function renderTable(items) {
+            const tableBody = document.getElementById('table-body');
+            const table = document.getElementById('data-table');
+            const loading = document.getElementById('loading');
+
+            // Loop through the SharePoint items
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // create cells for data (adjust 'Title', 'ID', etc to match your columns)
+                // Note: SharePoint internal column names are often simpler than display names
+                row.innerHTML = `
+                    <td>${item.Title}</td>
+                    <td>${item.ID}</td>
+                    <td>${item.Created}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+
+            // Hide loading text and show the table
+            loading.style.display = 'none';
+            table.style.display = 'table';
+        }
+
+        // Run the function when the page loads
+        fetchData();
+    </script>
+
+</body>
+</html>
